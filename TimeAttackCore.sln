@@ -1,0 +1,35 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37012.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeAttackCore", "TimeAttackCore\TimeAttackCore.csproj", "{3F38585D-EEF6-49DC-8508-0A7F52DEEABF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{5B92992E-C6F4-4AD7-BCA6-4DBE2B1364BD}"
+	ProjectSection(SolutionItems) = preProject
+		CHANGELOG.md = CHANGELOG.md
+		Dependencies.props = Dependencies.props
+		GameFolder.props = GameFolder.props
+		icon.png = icon.png
+		ManifestInfo.props = ManifestInfo.props
+		README.md = README.md
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3F38585D-EEF6-49DC-8508-0A7F52DEEABF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F38585D-EEF6-49DC-8508-0A7F52DEEABF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F38585D-EEF6-49DC-8508-0A7F52DEEABF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F38585D-EEF6-49DC-8508-0A7F52DEEABF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B8B48F58-42D7-4B0D-86EA-7D5016E9E3DF}
+	EndGlobalSection
+EndGlobal
