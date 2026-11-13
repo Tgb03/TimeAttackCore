@@ -3,8 +3,8 @@
         <TSName>TimeAttackCore</TSName>
         <TSAuthor>Tgb03</TSAuthor>
         <TSVersion>0.0.1</TSVersion> <!-- TSVersion empty = GitInfo used instead (if available; check nuget) -->
-        <TSWebsite></TSWebsite>
-        <TSDescription>Plugin Description Here</TSDescription>
+        <TSWebsite>t</TSWebsite>
+        <TSDescription>This mod is used for GTFO Time Attack.</TSDescription>
     </PropertyGroup>
     <ItemGroup>
         <!-- Add the Dependency strings here, one for each dependency -->

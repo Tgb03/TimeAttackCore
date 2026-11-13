@@ -17,6 +17,6 @@
 
     <!-- Other Dependencies -->
     <ItemGroup>
-        <Reference Include="$(PluginsFolder)/GTFO-API.dll" Private="false" />
+        <Reference Include="$(PluginsFolder)/GTFOModding-GTFO_API/GTFO-API.dll" Private="false" />
     </ItemGroup>
 </Project>
