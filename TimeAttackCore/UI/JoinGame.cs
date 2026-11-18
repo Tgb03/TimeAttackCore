@@ -53,6 +53,9 @@ internal class JoinGame
 
         spawnedObjects.Add(shareTextClone);
         spawnedObjects.Add(buttonCopyCodeClone);
+
+        ApiClient.OnConnect += () => SetVisible(false);
+        ApiClient.OnDisconnect += () => SetVisible(true);
     }
 
     public static void SetVisible(bool visible)
@@ -66,8 +69,6 @@ internal class JoinGame
     private static async Task JoinGameAsync(string username, string password, string gameName)
     {
         await Plugin.Api.JoinAsync(username, password, gameName, HandlerList.Handle);
-        await Task.Delay(500);
-        OnJoinFinish();
     }
 
     private static void OnBtnPressCallback(int value)
@@ -96,10 +97,5 @@ internal class JoinGame
         }
 
         _ = JoinGameAsync(username, password, gameName);
-    }
-
-    public static void OnJoinFinish()
-    {
-        SetVisible(!ApiClient.GetIsConnected());
     }
 }

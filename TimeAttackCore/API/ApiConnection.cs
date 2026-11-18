@@ -21,7 +21,10 @@ internal sealed class ApiConnection : IDisposable
     };
     private readonly SemaphoreSlim _sendLock = new(1, 1);
 
-    public ApiConnection(ClientWebSocket socket) => _socket = socket;
+    public ApiConnection(ClientWebSocket socket)
+    {
+        _socket = socket;
+    }
 
     public bool IsOpen => _socket.State == WebSocketState.Open;
 

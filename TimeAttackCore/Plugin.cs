@@ -55,6 +55,7 @@ public class Plugin : BasePlugin
             return;
         initialized = true;
 
+        Reconnect.Initialize();
         UIPage.Initialize();
         HandlerList.InitializeDefault();
         JoinGame.StartupLoad();

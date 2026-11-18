@@ -31,6 +31,9 @@ internal class ApiClient
 
     public static bool GetIsConnected() { return ApiInstance != null; }
 
+    public static Action OnConnect = () => { };
+    public static Action OnDisconnect = () => { };
+
     private async Task<string> ConnectAsync(
         string username, 
         string password,
@@ -81,6 +84,7 @@ internal class ApiClient
         await socket.ConnectAsync(builder.Uri, ct);
 
         _ = Task.Run(() => ReceiveLoop(socket, onMessage, onClose, ct), ct);
+        OnConnect();
         return new ApiConnection(socket);
     }
 
@@ -123,8 +127,7 @@ internal class ApiClient
     {
         var token = await ConnectAsync(username, password, gameName);
         ApiInstance = await OpenSocketAsync(token, onMessage, () => {
-                JoinGame.OnJoinFinish();
-                ApiInstance = null;
+                OnDisconnect();
                 Console.WriteLine("Disconnected.");
             });
 
