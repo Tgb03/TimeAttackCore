@@ -26,23 +26,6 @@ internal class Reconnect
         if (reconnectAttempts > 0 || ApiClient.ApiInstance.IsOpen || !SNet.IsMaster) return;
         reconnectAttempts++;
 
-        string username = SNet.LocalPlayer.NickName;
-        string gameName = string.Empty;
-        string password = string.Empty;
-
-        if (TimeAttackConfig.GameName.Value != "" && TimeAttackConfig.GamePassword.Value != "")
-        {
-            gameName = TimeAttackConfig.GameName.Value;
-            password = TimeAttackConfig.GamePassword.Value;
-        }
-        else
-        {
-            string text = GUIUtility.systemCopyBuffer;
-            int position = text.IndexOf('/');
-            gameName = text[..position];
-            password = text[(position + 1)..];
-        }
-
-        _ = Plugin.Api.JoinAsync(username, password, gameName, HandlerList.Handle);
+        _ = Plugin.Api.JoinAsync(TimeAttackConfig.GetLogin(), HandlerList.Handle);
     }
 }

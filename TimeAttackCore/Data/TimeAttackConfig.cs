@@ -1,9 +1,11 @@
 ﻿using BepInEx.Configuration;
+using SNetwork;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UnityEngine;
 
 namespace TimeAttackCore.Data;
 
@@ -22,4 +24,37 @@ internal class TimeAttackConfig
         GamePassword = cfg.Bind("General", "GamePassword", "", "Password of the game you are going to join. Empty means no automatic joining.");
         ShowMilliseconds = cfg.Bind("General", "ShowMilliseconds", false, "Show the milliseconds of players on the leaderboard");
     }
+
+    internal static LoginInformation GetLogin()
+    {
+        string username = SNet.LocalPlayer.NickName;
+        string gameName;
+        string password;
+
+        if (GameName.Value != "" && GamePassword.Value != "")
+        {
+            gameName = GameName.Value;
+            password = GamePassword.Value;
+        }
+        else
+        {
+            string text = GUIUtility.systemCopyBuffer;
+            int position = text.IndexOf('/');
+            gameName = text[..position];
+            password = text[(position + 1)..];
+        }
+
+        return new LoginInformation { 
+            username = username,
+            gameName = gameName,
+            password = password
+        };
+    }
+}
+
+internal struct LoginInformation
+{
+    public string username;
+    public string gameName;
+    public string password;
 }

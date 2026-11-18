@@ -66,36 +66,14 @@ internal class JoinGame
         }
     }
 
-    private static async Task JoinGameAsync(string username, string password, string gameName)
-    {
-        await Plugin.Api.JoinAsync(username, password, gameName, HandlerList.Handle);
-    }
-
     private static void OnBtnPressCallback(int value)
     {
-        if (!SNet.IsMaster)
+        if (!SNet.IsMaster || ApiClient.GetIsConnected())
         {
             SetVisible(false);
             return;
         }
 
-        string username = SNet.LocalPlayer.NickName;
-        string gameName = string.Empty;
-        string password = string.Empty;
-
-        if (TimeAttackConfig.GameName.Value != "" && TimeAttackConfig.GamePassword.Value != "")
-        {
-            gameName = TimeAttackConfig.GameName.Value;
-            password = TimeAttackConfig.GamePassword.Value;
-        }
-        else
-        {
-            string text = GUIUtility.systemCopyBuffer;
-            int position = text.IndexOf('/');
-            gameName = text[..position];
-            password = text[(position + 1)..];
-        }
-
-        _ = JoinGameAsync(username, password, gameName);
+        _ = Plugin.Api.JoinAsync(TimeAttackConfig.GetLogin(), HandlerList.Handle);
     }
 }

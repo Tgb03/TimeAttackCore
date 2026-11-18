@@ -133,4 +133,17 @@ internal class ApiClient
 
         return ApiInstance;
     }
+
+    public async Task<ApiConnection> JoinAsync(
+        LoginInformation login,
+        Action<string> onMessage)
+    {
+        var token = await ConnectAsync(login.username, login.password, login.gameName);
+        ApiInstance = await OpenSocketAsync(token, onMessage, () => {
+            OnDisconnect();
+            Console.WriteLine("Disconnected.");
+        });
+
+        return ApiInstance;
+    }
 }
