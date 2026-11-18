@@ -31,19 +31,20 @@ internal class RoundPhaseHandle : IHandler
                 was_in_intermission = false;
                 break;
             case Intermission i:
+                if (i.starts_at_ms.HasValue)
+                {
+                    long start = i.starts_at_ms.Value;
+                    long end = i.end_at_ms.HasValue switch
+                    {
+                        true => i.end_at_ms.Value,
+                        false => 0,
+                    };
+
+                    LobbySync.LobbySync.SendTimer(start, false, end);
+                    RenderTimerUI.SetUnixTarget(start, false, end);
+                }
                 if (i.level.HasValue)
                 {
-                    if (i.starts_at_ms.HasValue)
-                    {
-                        long start = i.starts_at_ms.Value;
-                        long end = i.end_at_ms.HasValue switch { 
-                            true => i.end_at_ms.Value,
-                            false => 0,
-                        };
-
-                        LobbySync.LobbySync.SendTimer(start, false, end);
-                        RenderTimerUI.SetUnixTarget(start, false, end);
-                    }
                     SetExpedition(i.level.Value);
                     was_in_intermission = true;
                 }
