@@ -13,6 +13,14 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+internal enum eRoundPhase
+{
+    Lobby,
+    Intermission,
+    Running,
+    Finished,
+}
+
 internal abstract class RoundPhase : ReceiveMessage { }
 
 internal sealed class Lobby : RoundPhase { }

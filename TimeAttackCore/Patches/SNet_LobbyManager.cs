@@ -9,6 +9,7 @@ using TimeAttackCore.API;
 using TimeAttackCore.Data;
 using TimeAttackCore.LobbySync;
 using TimeAttackCore.ServerUpdates;
+using TimeAttackCore.UI;
 
 namespace TimeAttackCore.Patches;
 
@@ -25,6 +26,11 @@ internal class SNet_LobbyManager_Patch
         if (SNet.IsMaster && !ApiClient.GetIsConnected())
         {
             _ = Plugin.Api.JoinAsync(TimeAttackConfig.GetLogin(), HandlerList.Handle);
+        }
+
+        if (!SNet.IsMaster)
+        {
+            JoinGame.SetVisible(false);
         }
     }
 }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TimeAttackCore.Data;
 using TMPro;
 using UnityEngine;
 
@@ -23,13 +24,23 @@ internal class RenderTimerUI: MonoBehaviour
     private static List<TextMeshProUGUI> textMeshes = null;
     private static long unixTimestampTo = 0;
     private static long nextUnixTimestampTo = 0;
-    private static bool inRound;
+    private static eRoundPhase roundPhase;
 
-    public static void SetUnixTarget(long target, bool inRound, long nextTarget = 0)
+    public static void SetUnixTarget(long target, eRoundPhase roundPhase, long nextTarget = 0)
     {
+        if (roundPhase == eRoundPhase.Lobby)
+        {
+            SetText("IN LOBBY");
+        }
+
+        if (roundPhase == eRoundPhase.Finished)
+        {
+            SetText("GAME IS OVER");
+        }
+
         RenderTimerUI.unixTimestampTo = target;
         RenderTimerUI.nextUnixTimestampTo = nextTarget;
-        RenderTimerUI.inRound = inRound;
+        RenderTimerUI.roundPhase = roundPhase;
     }
 
     public static List<TextMeshProUGUI> GenerateTimer()
@@ -62,16 +73,27 @@ internal class RenderTimerUI: MonoBehaviour
 
     void Update()
     {
-        long difference = unixTimestampTo - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        if (roundPhase == eRoundPhase.Lobby || roundPhase == eRoundPhase.Finished)
+            return;
+
+        long unix_milli_now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long difference = unixTimestampTo - unix_milli_now;
         if (difference < 0) {
-            if (inRound == false && nextUnixTimestampTo > DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
-                SetUnixTarget(nextUnixTimestampTo, true);
+            if (roundPhase == eRoundPhase.Intermission && nextUnixTimestampTo > unix_milli_now)
+                SetUnixTarget(nextUnixTimestampTo, eRoundPhase.Running);
             else
                 return;
-            
-            difference = unixTimestampTo - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            if (roundPhase == eRoundPhase.Running && nextUnixTimestampTo > unix_milli_now)
+            {
+                SetUnixTarget(0, eRoundPhase.Finished);
+                return;
+            }
+
+            difference = unixTimestampTo - unix_milli_now;
         }
 
+        long milliseconds = difference % 1000;
         long seconds = difference / 1000 % 60;
         long minutes = difference / 60000 % 60;
         long hours = difference / 3600000;
@@ -82,15 +104,21 @@ internal class RenderTimerUI: MonoBehaviour
             false => $"{minutes:D2}:{seconds:D2}"
         };
 
-        string newText = inRound switch
+        string newText = roundPhase switch
         {
-            true => timerText,
-            false => $"Starting in: {timerText}"
+            eRoundPhase.Running => timerText,
+            eRoundPhase.Intermission => $"Starting in: {timerText}:{milliseconds:D3}",
+            _ => "",
         };
 
-        foreach (var text in textMeshes)
+        SetText(newText);
+    }
+
+    private static void SetText(string text)
+    {
+        foreach (var entry in textMeshes)
         {
-            text.SetText(newText);
+            entry.SetText(text);
         }
     }
 }

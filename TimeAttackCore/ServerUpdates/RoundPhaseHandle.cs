@@ -29,6 +29,8 @@ internal class RoundPhaseHandle : IHandler
         {
             case Lobby:
                 was_in_intermission = false;
+                LobbySync.LobbySync.SendTimer(0, eRoundPhase.Lobby);
+                RenderTimerUI.SetUnixTarget(0, eRoundPhase.Lobby);
                 break;
             case Intermission i:
                 if (i.starts_at_ms.HasValue)
@@ -40,8 +42,8 @@ internal class RoundPhaseHandle : IHandler
                         false => 0,
                     };
 
-                    LobbySync.LobbySync.SendTimer(start, false, end);
-                    RenderTimerUI.SetUnixTarget(start, false, end);
+                    LobbySync.LobbySync.SendTimer(start, eRoundPhase.Intermission, end);
+                    RenderTimerUI.SetUnixTarget(start, eRoundPhase.Intermission, end);
                 }
                 if (i.level.HasValue)
                 {
@@ -50,8 +52,8 @@ internal class RoundPhaseHandle : IHandler
                 }
                 break;
             case Running r:
-                LobbySync.LobbySync.SendTimer(r.ends_at_ms, true);
-                RenderTimerUI.SetUnixTarget(r.ends_at_ms, true);
+                LobbySync.LobbySync.SendTimer(r.ends_at_ms, eRoundPhase.Running);
+                RenderTimerUI.SetUnixTarget(r.ends_at_ms, eRoundPhase.Running);
 
                 if (r.level.HasValue)
                 {
@@ -65,6 +67,8 @@ internal class RoundPhaseHandle : IHandler
                 break;
             case Finished:
                 was_in_intermission = false;
+                LobbySync.LobbySync.SendTimer(0, eRoundPhase.Finished);
+                RenderTimerUI.SetUnixTarget(0, eRoundPhase.Finished);
                 break;
         }
 

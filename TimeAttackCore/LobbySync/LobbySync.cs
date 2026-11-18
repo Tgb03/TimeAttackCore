@@ -16,7 +16,7 @@ internal class LobbySync
     {
         public long unix;
         public long nextUnix;
-        public bool in_round;
+        public eRoundPhase roundPhase;
     }
 
     private static bool initialized = false;
@@ -35,7 +35,7 @@ internal class LobbySync
            );
         GTFO.API.NetworkAPI.RegisterEvent(
                 "TIMER",
-                (ulong id, TimerStruct data) => RenderTimerUI.SetUnixTarget(data.unix, data.in_round, data.nextUnix)
+                (ulong id, TimerStruct data) => RenderTimerUI.SetUnixTarget(data.unix, data.roundPhase, data.nextUnix)
             );
     }
 
@@ -62,9 +62,9 @@ internal class LobbySync
         }
     }
 
-    public static void SendTimer(long unix, bool in_round, long nextUnix = 0)
+    public static void SendTimer(long unix, eRoundPhase roundPhase, long nextUnix = 0)
     {
         if (SNet.IsInLobby && SNet.IsMaster)
-            GTFO.API.NetworkAPI.InvokeEvent("TIMER", new TimerStruct { unix = unix, in_round = in_round, nextUnix = nextUnix }, GetPlayers());
+            GTFO.API.NetworkAPI.InvokeEvent("TIMER", new TimerStruct { unix = unix, roundPhase = roundPhase, nextUnix = nextUnix }, GetPlayers());
     }
 }

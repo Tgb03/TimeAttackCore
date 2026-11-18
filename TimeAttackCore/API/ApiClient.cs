@@ -29,7 +29,7 @@ internal class ApiClient
 
     public ApiClient(Uri baseUri) => _baseUri = baseUri;
 
-    public static bool GetIsConnected() { return ApiInstance != null; }
+    public static bool GetIsConnected() { return ApiInstance != null && ApiInstance.IsOpen; }
 
     public static Action OnConnect = () => { };
     public static Action OnDisconnect = () => { };
