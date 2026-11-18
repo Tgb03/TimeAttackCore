@@ -72,9 +72,13 @@ internal class LeaderboardHandle : IHandler
     {
         if (milliseconds == Int32.MinValue) return "SECRET";
 
+        int milli = milliseconds % 1000;
         int seconds = milliseconds / 1000 % 60;
         int minutes = milliseconds / 60000 % 60;
 
-        return $"{minutes:D2}:{seconds:D2}";
+        if (TimeAttackConfig.ShowMilliseconds.Value)
+            return $"{minutes:D2}:{seconds:D2}:{milli:D3}";
+        else 
+            return $"{minutes:D2}:{seconds:D2}";
     }
 }
