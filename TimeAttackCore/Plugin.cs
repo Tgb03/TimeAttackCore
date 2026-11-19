@@ -64,5 +64,10 @@ public class Plugin : BasePlugin
         go.hideFlags = HideFlags.HideAndDontSave;
         go.AddComponent<RenderTimerUI>();
         LobbySync.LobbySync.Initialize();
+
+        if (TimeAttackConfig.ConnectOnStartup.Value)
+        {
+            _ = Api.JoinAsync(TimeAttackConfig.GetLogin(), HandlerList.Handle);
+        }
     }
 }
