@@ -17,6 +17,7 @@ internal class TimeAttackConfig
     public static ConfigEntry<string> GamePassword { get; private set; }
     public static ConfigEntry<bool> ShowMilliseconds { get; private set; }
     public static ConfigEntry<bool> ConnectOnStartup { get; private set; }
+    public static ConfigEntry<bool> DropAutomatically { get; private set; }
 
     internal static void Initialize(ConfigFile cfg)
     {
@@ -25,6 +26,7 @@ internal class TimeAttackConfig
         GamePassword = cfg.Bind("General", "GamePassword", "", "Password of the game you are going to join. Empty means no automatic joining.");
         ShowMilliseconds = cfg.Bind("General", "ShowMilliseconds", false, "Show the milliseconds of players on the leaderboard.");
         ConnectOnStartup = cfg.Bind("General", "ConnectOnStartup", false, "Automatically connect to the game server on startup.");
+        DropAutomatically = cfg.Bind("General", "DropAutomatically", false, "Automatically drop into the level when the game server starts.");
     }
 
     internal static LoginInformation GetLogin()

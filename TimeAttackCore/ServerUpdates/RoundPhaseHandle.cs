@@ -79,8 +79,7 @@ internal class RoundPhaseHandle : IHandler
     {
         if (SNet.IsInLobby && SNet.IsMaster)
         {
-            // Global.RundownIdToLoad = data.rundown_id;
-            // CM_Utils.SelectExpedition((eRundownTier)data.tier, data.index);
+            StartExpedition.SetExpedition(data);
         }
     }
 
@@ -108,7 +107,7 @@ internal class RoundPhaseHandle : IHandler
             if (data.seed != 0) 
                 expedition.sessionSeed = data.seed;
 
-            // GameStateManager.CurrentState.TryStartLevelTrigger();
+            StartExpedition.DoStartExpedition();
         }
     }
 }
