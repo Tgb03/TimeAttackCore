@@ -39,19 +39,11 @@ internal class LobbySync
             );
     }
 
-    public static List<SNet_Player> GetPlayers()
+    public static IEnumerable<SNet_Player> GetPlayers()
     {
-        List<SNet_Player> result = [];
-
         foreach (var player in SNet.Lobby.Players)
-        {
             if (player != SNet.LocalPlayer)
-            {
-                result.Add(player);
-            }
-        }
-
-        return result;
+                yield return player;
     }
 
     public static void SendLeaderboardRender(LeaderboardRender render) {
