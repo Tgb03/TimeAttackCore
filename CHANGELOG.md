@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.0.4
+* Added config for green text for your own team's entry.
+* Added support for rounds that end after a team finishes the level once.
+
 ## v0.0.3
 * Added config to automatically connect to game server on startup.
 

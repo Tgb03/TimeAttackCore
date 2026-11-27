@@ -18,6 +18,7 @@ internal class TimeAttackConfig
     public static ConfigEntry<bool> ShowMilliseconds { get; private set; }
     public static ConfigEntry<bool> ConnectOnStartup { get; private set; }
     public static ConfigEntry<bool> DropAutomatically { get; private set; }
+    public static ConfigEntry<bool> ShowSelfLeaderboardGreen { get; private set; }
 
     internal static void Initialize(ConfigFile cfg)
     {
@@ -27,6 +28,7 @@ internal class TimeAttackConfig
         ShowMilliseconds = cfg.Bind("General", "ShowMilliseconds", false, "Show the milliseconds of players on the leaderboard.");
         ConnectOnStartup = cfg.Bind("General", "ConnectOnStartup", false, "Automatically connect to the game server on startup.");
         DropAutomatically = cfg.Bind("General", "DropAutomatically", false, "Automatically drop into the level when the game server starts.");
+        ShowSelfLeaderboardGreen = cfg.Bind("General", "ShowSelfLeaderboardGreen", true, "Show your own team's name on the leaderboard as green.");
     }
 
     internal static LoginInformation GetLogin()

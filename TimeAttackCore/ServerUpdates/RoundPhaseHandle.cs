@@ -15,8 +15,6 @@ namespace TimeAttackCore.ServerUpdates;
 
 internal class RoundPhaseHandle : IHandler
 {
-    private bool was_in_intermission = false;
-
     public Result Handle(string data)
     {
 #nullable enable
@@ -28,47 +26,20 @@ internal class RoundPhaseHandle : IHandler
         switch (roundPhase)
         {
             case Lobby:
-                was_in_intermission = false;
-                LobbySync.LobbySync.SendTimer(0, eRoundPhase.Lobby);
-                RenderTimerUI.SetUnixTarget(0, eRoundPhase.Lobby);
+                LobbySync.LobbySync.SendTimer(null, null, eRoundPhase.Lobby);
+                RenderTimerUI.SetUnixTarget(null, null, eRoundPhase.Lobby);
                 break;
-            case Intermission i:
-                if (i.starts_at_ms.HasValue)
-                {
-                    long start = i.starts_at_ms.Value;
-                    long end = i.end_at_ms.HasValue switch
-                    {
-                        true => i.end_at_ms.Value,
-                        false => 0,
-                    };
-
-                    LobbySync.LobbySync.SendTimer(start, eRoundPhase.Intermission, end);
-                    RenderTimerUI.SetUnixTarget(start, eRoundPhase.Intermission, end);
-                }
-                if (i.level.HasValue)
-                {
-                    SetExpedition(i.level.Value);
-                    was_in_intermission = true;
-                }
+            case Intermission i:    
+                LobbySync.LobbySync.SendTimer(i.starts_at_ms, i.end_at_ms, eRoundPhase.Intermission);
+                RenderTimerUI.SetUnixTarget(i.starts_at_ms, i.end_at_ms, eRoundPhase.Intermission);
                 break;
             case Running r:
-                LobbySync.LobbySync.SendTimer(r.ends_at_ms, eRoundPhase.Running);
-                RenderTimerUI.SetUnixTarget(r.ends_at_ms, eRoundPhase.Running);
-
-                if (r.level.HasValue)
-                {
-                    SetExpedition(r.level.Value);
-                    if (was_in_intermission)
-                    {
-                        StartGame(r.level.Value);
-                    }
-                    was_in_intermission = false;
-                }
+                LobbySync.LobbySync.SendTimer(r.ends_at_ms, null, eRoundPhase.Running);
+                RenderTimerUI.SetUnixTarget(r.ends_at_ms, null, eRoundPhase.Running);
                 break;
             case Finished:
-                was_in_intermission = false;
-                LobbySync.LobbySync.SendTimer(0, eRoundPhase.Finished);
-                RenderTimerUI.SetUnixTarget(0, eRoundPhase.Finished);
+                LobbySync.LobbySync.SendTimer(null, null, eRoundPhase.Finished);
+                RenderTimerUI.SetUnixTarget(null, null, eRoundPhase.Finished);
                 break;
         }
 

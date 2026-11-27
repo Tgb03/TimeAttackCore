@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SNetwork;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -26,6 +27,7 @@ internal class LeaderboardRender : ReceiveMessage
 
             result.AddRange(BitConverter.GetBytes(entry.position));
             result.AddRange(BitConverter.GetBytes(entry.points));
+            result.AddRange(BitConverter.GetBytes(entry.isLocal));
         }
 
         byte[] bytes_tag = Encoding.UTF8.GetBytes(tag);
@@ -63,17 +65,30 @@ internal class LeaderboardRender : ReceiveMessage
             int points = BitConverter.ToInt32(data, offset);
             offset += sizeof(int);
 
+            bool isLocal = BitConverter.ToBoolean(data, offset);
+            offset += sizeof(bool);
+
             entries.Add(new LeaderboardRenderEntry
             {
                 name = name,
                 position = position,
-                points = points
+                points = points,
+                isLocal = isLocal
             });
         }
 
         string tag = ReadString();
 
         return new LeaderboardRender { entries = entries, tag = tag };
+    }
+
+    public void SetLocalPlayer(string player)
+    {
+        foreach (var entry in entries)
+        {
+            if (entry.name == player)
+                entry.isLocal = true;
+        }
     }
 }
 
@@ -83,4 +98,5 @@ internal class LeaderboardRenderEntry
     public string name;
     public UInt64 position;
     public Int32 points;
+    public bool isLocal = false;
 }

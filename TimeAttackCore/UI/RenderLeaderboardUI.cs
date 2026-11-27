@@ -12,6 +12,12 @@ namespace TimeAttackCore.UI;
 
 internal class RenderLeaderboardUI
 {
+    public enum LeaderboardType
+    {
+        Round,
+        Points,
+    };
+
     private static List<(string, TextMeshProUGUI)> textMeshes = [];
     private static HashSet<string> generated = [];
 
@@ -26,6 +32,30 @@ internal class RenderLeaderboardUI
             UIPage.Instance.AddText(
                     UIPage.Instance.GetPanel(),
                     "LeaderboardRoundUI",
+                    "",
+                    new Vector2(0, 0),
+                    new Vector2(2510, 720),
+                    Color.white,
+                    28,
+                    TextAlignmentOptions.TopLeft
+                )
+            ));
+
+        return textMeshes;
+    }
+
+    public static List<(string, TextMeshProUGUI)> GeneratePoints()
+    {
+
+        if (generated.Contains("POINTS"))
+            return textMeshes;
+        generated.Add("POINTS");
+
+        textMeshes.Add((
+            "POINTS",
+            UIPage.Instance.AddText(
+                    UIPage.Instance.GetPanel(),
+                    "LeaderboardPointsUI",
                     "",
                     new Vector2(0, 0),
                     new Vector2(2510, 720),

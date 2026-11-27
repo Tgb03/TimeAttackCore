@@ -2,7 +2,7 @@
     <PropertyGroup>
         <TSName>TimeAttackCore</TSName>
         <TSAuthor>Tgb03</TSAuthor>
-        <TSVersion>0.0.3</TSVersion> <!-- TSVersion empty = GitInfo used instead (if available; check nuget) -->
+        <TSVersion>0.0.4</TSVersion> <!-- TSVersion empty = GitInfo used instead (if available; check nuget) -->
         <TSWebsite>https://github.com/Tgb03/TimeAttackCore</TSWebsite>
         <TSDescription>This mod is used for GTFO Time Attack.</TSDescription>
     </PropertyGroup>

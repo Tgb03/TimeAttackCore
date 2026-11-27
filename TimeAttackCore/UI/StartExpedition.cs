@@ -1,6 +1,7 @@
 ﻿using CellMenu;
 using Globals;
 using Il2CppInterop.Runtime.Injection;
+using SNetwork;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,6 +44,17 @@ internal class StartExpedition : MonoBehaviour
 
     public void Update()
     {
+        if (GameStateManager.Current.m_currentStateName != eGameStateName.Lobby &&
+            GameStateManager.Current.m_currentStateName != eGameStateName.FakeLobby &&
+            GameStateManager.Current.m_currentStateName != eGameStateName.NoLobby &&
+            GameStateManager.Current.m_currentStateName != eGameStateName.AfterLevel)
+        {
+            ExpeditionExists = false;
+            StartExpeditionTrigger = false;
+
+            return;
+        }
+
         if (ExpeditionExists)
         {
             ExpeditionExists = false;

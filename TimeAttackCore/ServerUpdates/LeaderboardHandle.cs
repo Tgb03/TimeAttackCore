@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SNetwork;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -27,6 +28,7 @@ internal class LeaderboardHandle : IHandler
             return Result.Continue;
 #nullable disable
 
+        leaderboard.SetLocalPlayer(SNet.LocalPlayer.name);
         RenderLeaderboard(leaderboard);
         LobbySync.LobbySync.SendLeaderboardRender(leaderboard);
         return Result.Exit;
@@ -61,11 +63,16 @@ internal class LeaderboardHandle : IHandler
 
     private static string ConvertEntry(LeaderboardRenderEntry entry, int nameSize, string tag)
     {
-        return tag switch
+        string result = tag switch
         {
             "ROUND" => $"{entry.position + 1:D2} {entry.name.PadRight(nameSize)} {ConvertPointsToTime(entry.points)}\n",
             _ => $"{entry.position + 1:D2} {entry.name.PadRight(nameSize)} {entry.points}\n",
         };
+
+        if (entry.isLocal && TimeAttackConfig.ShowSelfLeaderboardGreen.Value)
+            result = $"<color=green>{result}</color>";
+
+        return result;
     }
 
     private static string ConvertPointsToTime(Int32 milliseconds)
