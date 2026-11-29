@@ -93,7 +93,11 @@ internal class RenderTimerUI: MonoBehaviour
             SetUnixTarget(nextUnixTimestampTo, null, roundPhase + 1);
             if (unixTimestampTo.HasValue)
                 difference = unixTimestampTo.Value - unix_milli_now;
-            else difference = -1;
+            else
+            {
+                difference = -1;
+                return;
+            }
         }
         
         /*
