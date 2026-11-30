@@ -40,6 +40,7 @@ public class Plugin : BasePlugin
         Api = new ApiClient(new System.Uri(TimeAttackConfig.ServerAddress.Value));
         RenderTimerUI.Register();
         StartExpedition.Register();
+        Reconnect.Register();
         _harmony.PatchAll(Assembly.GetExecutingAssembly());
         GTFO.API.EventAPI.OnGameStateChanged += Initializer;
         GTFO.API.EventAPI.OnGameStateChanged += LevelTimer.OnGameStateChanged;
@@ -47,7 +48,7 @@ public class Plugin : BasePlugin
         L.LogInfo("Plugin loaded!");
     }
 
-    public static void Initializer(eGameStateName oldState, eGameStateName newState)
+    public static async void Initializer(eGameStateName oldState, eGameStateName newState)
     {
         if (oldState != eGameStateName.Offline || newState != eGameStateName.NoLobby)
             return;
@@ -56,10 +57,10 @@ public class Plugin : BasePlugin
             return;
         initialized = true;
 
-        Reconnect.Initialize();
         UIPage.Initialize();
         HandlerList.InitializeDefault();
         JoinGame.StartupLoad();
+        _ = ServerClock.SyncAsync();
         var go = new GameObject("RenderTimerUI_Host");
         GameObject.DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
@@ -70,6 +71,8 @@ public class Plugin : BasePlugin
         {
             go.AddComponent<StartExpedition>();
         }
+
+        go.AddComponent<Reconnect>();
 
         if (TimeAttackConfig.ConnectOnStartup.Value)
         {

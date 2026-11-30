@@ -1,4 +1,5 @@
-﻿using SNetwork;
+﻿using Il2CppInterop.Runtime.Injection;
+using SNetwork;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,23 +8,35 @@ using System.Threading.Tasks;
 using TimeAttackCore.API;
 using TimeAttackCore.Data;
 using TimeAttackCore.ServerUpdates;
+using TimeAttackCore.UI;
 using UnityEngine;
 
 namespace TimeAttackCore.LobbySync;
 
-internal class Reconnect
+internal class Reconnect : MonoBehaviour
 {
-    private static int reconnectAttempts = 0;
+    public Reconnect() { }
 
-    public static void Initialize()
+    public Reconnect(IntPtr ptr) : base(ptr) { }
+
+    public static void Register()
     {
+        ClassInjector.RegisterTypeInIl2Cpp<RenderTimerUI>();
+
         ApiClient.OnConnect += () => { reconnectAttempts = 0; };
-        ApiClient.OnDisconnect += () => ReconnectTry();
+        ApiClient.OnDisconnect += () => { reconnectAttempts = 0; };
     }
 
-    public static void ReconnectTry()
+    private static int reconnectAttempts = 4;
+    private int internalTimer = 180;
+
+    public void Update()
     {
-        if (reconnectAttempts > 0 || ApiClient.ApiInstance.IsOpen || !SNet.IsMaster) return;
+        if (internalTimer-- > 0)
+            return;
+        internalTimer = 180;
+
+        if (reconnectAttempts > 2 || ApiClient.ApiInstance.IsOpen || !SNet.IsMaster) return;
         reconnectAttempts++;
 
         _ = Plugin.Api.JoinAsync(TimeAttackConfig.GetLogin(), HandlerList.Handle);

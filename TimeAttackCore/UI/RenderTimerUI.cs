@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TimeAttackCore.API;
 using TimeAttackCore.Data;
 using TMPro;
 using UnityEngine;
@@ -26,6 +27,7 @@ internal class RenderTimerUI: MonoBehaviour
     private static long? unixTimestampTo = 0;
     private static long? nextUnixTimestampTo = 0;
     private static eRoundPhase roundPhase;
+    private static long offsetMs;
 
     public static void SetUnixTarget(long? first_target, long? second_target, eRoundPhase roundPhase)
     {
@@ -86,7 +88,7 @@ internal class RenderTimerUI: MonoBehaviour
         if (roundPhase == eRoundPhase.Lobby || roundPhase == eRoundPhase.Finished || !unixTimestampTo.HasValue)
             return;
 
-        long unix_milli_now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long unix_milli_now = ServerClock.NowMs;
         long difference = unixTimestampTo.Value - unix_milli_now;
 
         while (difference < 0) {
@@ -99,27 +101,6 @@ internal class RenderTimerUI: MonoBehaviour
                 return;
             }
         }
-        
-        /*
-        if (difference < 0) {
-            if (roundPhase == eRoundPhase.Intermission && nextUnixTimestampTo > unix_milli_now)
-            {
-                SetUnixTarget(nextUnixTimestampTo, eRoundPhase.Running);
-                if (SNet.IsInLobby && SNet.IsMaster)
-                    StartExpedition.DoStartExpedition();
-            }
-            else
-                return;
-
-            if (roundPhase == eRoundPhase.Running && nextUnixTimestampTo > unix_milli_now)
-            {
-                SetUnixTarget(0, eRoundPhase.Finished);
-                return;
-            }
-
-            difference = unixTimestampTo - unix_milli_now;
-        }
-        */
 
         long milliseconds = difference % 1000;
         long seconds = difference / 1000 % 60;

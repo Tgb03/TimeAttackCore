@@ -146,4 +146,28 @@ internal class ApiClient
 
         return ApiInstance;
     }
+
+    public static async Task<long> SyncAsync(int samples = 8)
+    {
+        long bestRtt = long.MaxValue;
+        long bestOffset = 0;
+
+        for (int i = 0; i < samples; i++)
+        {
+            long t0 = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            long server = long.Parse(await client.GetStringAsync("/time"));
+            long t1 = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            long rtt = t1 - t0;
+            // skip first sample because TLS handshake is incredibly slow
+            if (i > 0 && rtt < bestRtt)
+            {
+                bestRtt = rtt;
+                bestOffset = server - (t0 + rtt / 2);
+            }
+            await Task.Delay(100);
+        }
+
+        return bestOffset;
+    }
 }

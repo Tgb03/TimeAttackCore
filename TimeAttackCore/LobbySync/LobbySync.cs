@@ -56,7 +56,7 @@ internal class LobbySync
 
     public static void SendTimer(long? starts_at_ms, long? ends_at_ms, eRoundPhase roundPhase)
     {
-        if (SNet.IsInLobby && SNet.IsMaster)
-            GTFO.API.NetworkAPI.InvokeEvent("TIMER", new TimerStruct { starts_at_ms = starts_at_ms, roundPhase = roundPhase, ends_at_ms = ends_at_ms }, GetPlayers());
+        if (SNet.IsInLobby && SNet.IsMaster) 
+            GTFO.API.NetworkAPI.InvokeEvent("TIMER", new TimerStruct { starts_at_ms = starts_at_ms, roundPhase = roundPhase, ends_at_ms = ends_at_ms }, GetPlayers().ToList());
     }
 }
