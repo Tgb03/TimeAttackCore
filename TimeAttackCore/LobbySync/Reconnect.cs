@@ -21,7 +21,7 @@ internal class Reconnect : MonoBehaviour
 
     public static void Register()
     {
-        ClassInjector.RegisterTypeInIl2Cpp<RenderTimerUI>();
+        ClassInjector.RegisterTypeInIl2Cpp<Reconnect>();
 
         ApiClient.OnConnect += () => { reconnectAttempts = int.MaxValue; };
         ApiClient.OnDisconnect += () => { reconnectAttempts = 0; };

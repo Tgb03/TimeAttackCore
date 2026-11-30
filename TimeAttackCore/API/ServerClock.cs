@@ -9,7 +9,7 @@ namespace TimeAttackCore.API;
 
 internal class ServerClock
 {
-    private static long offsetMs;
+    private static long offsetMs = 0;
 
     public static long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + Interlocked.Read(ref offsetMs);
 
