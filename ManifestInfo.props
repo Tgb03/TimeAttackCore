@@ -2,13 +2,13 @@
     <PropertyGroup>
         <TSName>TimeAttackCore</TSName>
         <TSAuthor>Tgb03</TSAuthor>
-        <TSVersion>0.0.4</TSVersion> <!-- TSVersion empty = GitInfo used instead (if available; check nuget) -->
+        <TSVersion>0.0.5</TSVersion> <!-- TSVersion empty = GitInfo used instead (if available; check nuget) -->
         <TSWebsite>https://github.com/Tgb03/TimeAttackCore</TSWebsite>
-        <TSDescription>This mod is used for GTFO Time Attack.</TSDescription>
+        <TSDescription>This mod is used for GTFO Time Attack Server Connection.</TSDescription>
     </PropertyGroup>
     <ItemGroup>
         <!-- Add the Dependency strings here, one for each dependency -->
         <TSDependencyStrings Include="BepInEx-BepInExPack_GTFO-3.2.1" InProject="false" />
-        <!-- <TSDependencyStrings Include="Some-Other-Dependency-1.2.3" InProject="false" /> -->
+        <TSDependencyStrings Include="GTFOModding-GTFO_API-0.6.1" InProject="false" />
     </ItemGroup>
 </Project>

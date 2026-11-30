@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.0.5
+* Added ServerClock syncing so users with badly synced PC clocks get somewhat accurate times.
+
 ## v0.0.4
 * Added config for green text for your own team's entry.
 * Added support for rounds that end after a team finishes the level once.
