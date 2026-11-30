@@ -9,9 +9,25 @@ using System.Text;
 using System.Threading.Tasks;
 using TimeAttackCore.Data;
 using TimeAttackCore.Patches;
+using TimeAttackCore.ServerUpdates;
 using UnityEngine;
 
 namespace TimeAttackCore.UI;
+
+internal struct RegisterStartExpeditionInfo
+{
+    public RegisterStartExpeditionInfo() { }
+
+    public HashSet<eGameStateName> allowedGameStates = [];
+    public ExpeditionData? expeditionData = null;
+    public bool RequiresMaster = false;
+    public bool StartGame = false;
+
+    public void AddGameState(eGameStateName name)
+    {
+        allowedGameStates.Add(name);
+    }
+}
 
 internal class StartExpedition : MonoBehaviour
 {
@@ -19,66 +35,109 @@ internal class StartExpedition : MonoBehaviour
 
     public StartExpedition(IntPtr ptr) : base(ptr) { }
 
+    private static List<RegisterStartExpeditionInfo> registered = [];
+    private static HashSet<eGameStateName> ALL_STATES = [
+        eGameStateName.Inactive,
+        eGameStateName.Startup,
+        eGameStateName.Offline,
+        eGameStateName.FakeLobby,
+        eGameStateName.NoLobby,
+        eGameStateName.Lobby,
+        eGameStateName.Generating,
+        eGameStateName.ReadyToStopElevatorRide,
+        eGameStateName.StopElevatorRide,
+        eGameStateName.ReadyToStartLevel,
+        eGameStateName.InLevel,
+        eGameStateName.AfterLevel,
+        eGameStateName.Slim,
+        eGameStateName.CaptureRecall,
+        eGameStateName.ExpeditionSuccess,
+        eGameStateName.ExpeditionFail,
+        eGameStateName.ExpeditionAbort
+    ];
+    
     public static void Register()
     {
         ClassInjector.RegisterTypeInIl2Cpp<StartExpedition>();
+
+        RenderTimerUI.OnPhaseChange += (eRoundPhase previous, eRoundPhase current) => {
+            if (previous == eRoundPhase.Lobby && current == eRoundPhase.Intermission)
+                RegisterExpedition(new RegisterStartExpeditionInfo
+                {
+                    allowedGameStates = ALL_STATES,
+                    RequiresMaster = true,
+                    StartGame = false,
+                    expeditionData = RoundPhaseHandle.lastData
+                });
+
+            if (previous == eRoundPhase.Intermission && current == eRoundPhase.Running)
+                RegisterExpedition(new RegisterStartExpeditionInfo { 
+                    allowedGameStates = [ eGameStateName.Lobby ],
+                    RequiresMaster = true,
+                    StartGame = true,
+                    expeditionData = RoundPhaseHandle.lastData
+                });
+        };
     }
 
-    private static bool ExpeditionExists = false;
-    private static ExpeditionData ExpeditionData = new ExpeditionData { };
-
-    private static bool StartExpeditionTrigger = false;
-    
-    public static void SetExpedition(ExpeditionData data)
+    public static void RegisterExpedition(RegisterStartExpeditionInfo info)
     {
-        ExpeditionExists = true;
-        ExpeditionData = data;
-    }
-
-    public static void DoStartExpedition() {
-        if (!TimeAttackConfig.DropAutomatically.Value)
-            return;
-
-        StartExpeditionTrigger = true;
+        registered.Add(info);
     }
 
     public void Update()
     {
-        if (GameStateManager.Current.m_currentStateName != eGameStateName.Lobby &&
-            GameStateManager.Current.m_currentStateName != eGameStateName.FakeLobby &&
-            GameStateManager.Current.m_currentStateName != eGameStateName.NoLobby &&
-            GameStateManager.Current.m_currentStateName != eGameStateName.AfterLevel)
+        if (registered.Count == 0) return;
+
+        foreach (var registered in registered)
         {
-            ExpeditionExists = false;
-            StartExpeditionTrigger = false;
-
-            return;
+            if (Attempt(registered))
+                break;
         }
 
-        if (ExpeditionExists)
-        {
-            ExpeditionExists = false;
-
-            Global.RundownIdToLoad = ExpeditionData.rundown_id;
-            CM_Utils.SelectExpedition((eRundownTier)ExpeditionData.tier, ExpeditionData.index);
-            SetSeed(ExpeditionData.seed);
-        }
-
-        if (StartExpeditionTrigger) {
-            StartExpeditionTrigger = false;
-
-            SetSeed(ExpeditionData.seed);
-            GameStateManager.CurrentState.TryStartLevelTrigger();
-        }
+        registered.Clear();
     }
 
-    private static void SetSeed(int sessionSeed)
+    private static bool Attempt(RegisterStartExpeditionInfo info)
     {
-        if (sessionSeed == 0 || sessionSeed == RundownManager.Current.m_activeExpedition.SessionSeed) return;
+        // check game state:
+        if (!info.allowedGameStates.Contains(GameStateManager.CurrentStateName))
+            return false;
 
-        RundownManager.Current.m_activeExpedition.SessionSeed = sessionSeed;
-        var expData = RundownManager.GetActiveExpeditionData();
-        expData.sessionSeed = sessionSeed;
-        RundownManager.Current.SetActiveExpedition(expData, RundownManager.Current.m_activeExpedition);
+        // check master
+        if (info.RequiresMaster && !SNet.IsMaster)
+            return false;
+
+        pActiveExpedition expData = RundownManager.GetActiveExpeditionData();
+
+        // check expedition data and set the data to correct info if needed
+        if (info.expeditionData.HasValue && (
+            info.expeditionData.Value.rundown_id != Global.RundownIdToLoad ||
+            (eRundownTier)info.expeditionData.Value.tier != expData.tier ||
+            info.expeditionData.Value.index != expData.expeditionIndex ||
+            info.expeditionData.Value.seed != 0 &&
+            info.expeditionData.Value.seed != expData.sessionSeed
+            ))
+        {
+            ChangeExpedition(info.expeditionData.Value);
+        }
+
+        if (info.StartGame && TimeAttackConfig.DropAutomatically.Value)
+            StartNow();
+
+        return true;
+    }
+
+    private static void StartNow()
+    {
+        GameStateManager.CurrentState.TryStartLevelTrigger();
+    }
+
+    private static void ChangeExpedition(ExpeditionData ExpeditionData)
+    {
+        Global.RundownIdToLoad = ExpeditionData.rundown_id;
+        RundownManager.ActiveExpedition.SessionSeed = ExpeditionData.seed;
+        RundownManager_Patch.forceSeed = ExpeditionData.seed;
+        CM_Utils.SelectExpedition((eRundownTier)ExpeditionData.tier, ExpeditionData.index);
     }
 }

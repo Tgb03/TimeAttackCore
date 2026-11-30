@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using GameData;
+using HarmonyLib;
 using SNetwork;
 using System;
 using System.Collections.Generic;
@@ -13,10 +14,13 @@ using TimeAttackCore.UI;
 
 namespace TimeAttackCore.Patches;
 
-[HarmonyPatch(typeof(RundownManager), nameof(RundownManager.MasterSelectActiveExpedition))]
-internal class SNet_LobbyManager_Patch
+[HarmonyPatch]
+internal class RundownManager_Patch
 {
+    public static int? forceSeed = null;
+
     [HarmonyPostfix]
+    [HarmonyPatch(typeof(RundownManager), nameof(RundownManager.MasterSelectActiveExpedition))]
     public static void Postfix()
     {
         if (!SNet.IsMaster && ApiClient.GetIsConnected()) { 
@@ -32,5 +36,13 @@ internal class SNet_LobbyManager_Patch
         {
             JoinGame.SetVisible(false);
         }
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(RundownManager), nameof(RundownManager.SetActiveExpedition))]
+    public static void SetActiveExp(ref pActiveExpedition expPackage)
+    {
+        if (forceSeed.HasValue && forceSeed.Value != 0 && SNet.IsMaster)
+            expPackage.sessionSeed = forceSeed.Value;
     }
 }

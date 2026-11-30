@@ -23,11 +23,11 @@ internal class Reconnect : MonoBehaviour
     {
         ClassInjector.RegisterTypeInIl2Cpp<RenderTimerUI>();
 
-        ApiClient.OnConnect += () => { reconnectAttempts = 0; };
+        ApiClient.OnConnect += () => { reconnectAttempts = int.MaxValue; };
         ApiClient.OnDisconnect += () => { reconnectAttempts = 0; };
     }
 
-    private static int reconnectAttempts = 4;
+    private static int reconnectAttempts = int.MaxValue;
     private int internalTimer = 180;
 
     public void Update()
@@ -38,6 +38,8 @@ internal class Reconnect : MonoBehaviour
 
         if (reconnectAttempts > 2 || ApiClient.ApiInstance.IsOpen || !SNet.IsMaster) return;
         reconnectAttempts++;
+
+        Plugin.L.LogWarning($"Attempted reconnect: {reconnectAttempts}");
 
         _ = Plugin.Api.JoinAsync(TimeAttackConfig.GetLogin(), HandlerList.Handle);
     }

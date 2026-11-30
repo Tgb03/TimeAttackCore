@@ -26,14 +26,23 @@ internal class RenderTimerUI: MonoBehaviour
     private static List<TextMeshProUGUI> textMeshes = null;
     private static long? unixTimestampTo = 0;
     private static long? nextUnixTimestampTo = 0;
-    private static eRoundPhase roundPhase;
-    private static long offsetMs;
+    private static eRoundPhase previousRoundPhase = eRoundPhase.Lobby;
+    private static eRoundPhase roundPhase = eRoundPhase.Lobby;
+
+    public static Action<eRoundPhase, eRoundPhase> OnPhaseChange = (_, _) => { };
 
     public static void SetUnixTarget(long? first_target, long? second_target, eRoundPhase roundPhase)
     {
+        previousRoundPhase = RenderTimerUI.roundPhase;
         RenderTimerUI.roundPhase = roundPhase;
         RenderTimerUI.unixTimestampTo = null;
         RenderTimerUI.nextUnixTimestampTo = null;
+
+        if (RenderTimerUI.previousRoundPhase != roundPhase)
+        {
+            Plugin.L.LogWarning($"Phase change from {previousRoundPhase} to {roundPhase}");
+            OnPhaseChange(RenderTimerUI.previousRoundPhase, roundPhase);
+        }
 
         switch (roundPhase)
         {
