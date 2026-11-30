@@ -66,7 +66,10 @@ internal class LevelTimer
 
         foreach (var player in SNet.LobbyPlayers)
         {
-            
+            result.player_datas.Add(new PlayerData { 
+                name = player.name,
+                loadout = []
+            });
         }
 
         return result;
