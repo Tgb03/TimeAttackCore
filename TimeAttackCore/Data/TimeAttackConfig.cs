@@ -12,6 +12,7 @@ namespace TimeAttackCore.Data;
 
 internal class TimeAttackConfig
 {
+    public static ConfigEntry<string> TeamName { get; private set; }
     public static ConfigEntry<string> ServerAddress { get; private set; }
     public static ConfigEntry<string> GameName { get; private set; }
     public static ConfigEntry<string> GamePassword { get; private set; }
@@ -22,18 +23,19 @@ internal class TimeAttackConfig
 
     internal static void Initialize(ConfigFile cfg)
     {
-        ServerAddress = cfg.Bind("General", "ServerAddress", "", "Address of the server used to host the games.");
-        GameName = cfg.Bind("General", "GameName", "", "Name of the game you are going to join. Empty means no automatic joining.");
-        GamePassword = cfg.Bind("General", "GamePassword", "", "Password of the game you are going to join. Empty means no automatic joining.");
-        ShowMilliseconds = cfg.Bind("General", "ShowMilliseconds", false, "Show the milliseconds of players on the leaderboard.");
-        ConnectOnStartup = cfg.Bind("General", "ConnectOnStartup", false, "Automatically connect to the game server on startup.");
-        DropAutomatically = cfg.Bind("General", "DropAutomatically", false, "Automatically drop into the level when the game server starts.");
-        ShowSelfLeaderboardGreen = cfg.Bind("General", "ShowSelfLeaderboardGreen", true, "Show your own team's name on the leaderboard as green.");
+        TeamName = cfg.Bind("General", "TeamName", "", "Name of the team, applies if host, otherwise host name is used.");
+        ServerAddress = cfg.Bind("Technical", "ServerAddress", "", "Address of the server used to host the games.");
+        GameName = cfg.Bind("Technical", "GameName", "", "Name of the game you are going to join. Empty means no automatic joining.");
+        GamePassword = cfg.Bind("Technical", "GamePassword", "", "Password of the game you are going to join. Empty means no automatic joining.");
+        ShowMilliseconds = cfg.Bind("Technical", "ShowMilliseconds", false, "Show the milliseconds of players on the leaderboard.");
+        ConnectOnStartup = cfg.Bind("Technical", "ConnectOnStartup", false, "Automatically connect to the game server on startup.");
+        DropAutomatically = cfg.Bind("Technical", "DropAutomatically", true, "Automatically drop into the level when the game server starts.");
+        ShowSelfLeaderboardGreen = cfg.Bind("Technical", "ShowSelfLeaderboardGreen", true, "Show your own team's name on the leaderboard as green.");
     }
 
     internal static LoginInformation GetLogin()
     {
-        string username = SNet.LocalPlayer.NickName;
+        string username = TeamName.Value == "" ? SNet.LocalPlayer.NickName : TeamName.Value;
         string gameName;
         string password;
 
