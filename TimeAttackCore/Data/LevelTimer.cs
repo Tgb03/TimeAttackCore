@@ -63,9 +63,12 @@ internal class LevelTimer
     private static RunStarted BuildRunStarted()
     {
         RunStarted result = new RunStarted();
+        result.player_datas = [];
 
-        foreach (var player in SNet.LobbyPlayers)
+        foreach (var player in SNet.Lobby.Players)
         {
+            if (player == null) continue;
+
             result.player_datas.Add(new PlayerData { 
                 name = player.name,
                 loadout = []
