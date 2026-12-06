@@ -34,13 +34,13 @@ internal class RoundPhaseHandle : IHandler
                 break;
             case Intermission i:
                 lastData = i.level;
-                LobbySync.LobbySync.SendTimer(i.starts_at_ms, i.end_at_ms, eRoundPhase.Intermission);
-                RenderTimerUI.SetUnixTarget(i.starts_at_ms, i.end_at_ms, eRoundPhase.Intermission);
+                LobbySync.LobbySync.SendTimer(i.starts_in_ms, i.end_in_ms, eRoundPhase.Intermission);
+                RenderTimerUI.SetUnixTarget(i.starts_in_ms, i.end_in_ms, eRoundPhase.Intermission);
                 break;
             case Running r:
                 lastData = r.level;
-                LobbySync.LobbySync.SendTimer(r.ends_at_ms, null, eRoundPhase.Running);
-                RenderTimerUI.SetUnixTarget(r.ends_at_ms, null, eRoundPhase.Running);
+                LobbySync.LobbySync.SendTimer(r.end_in_ms, null, eRoundPhase.Running);
+                RenderTimerUI.SetUnixTarget(r.end_in_ms, null, eRoundPhase.Running);
                 break;
             case Finished:
                 LobbySync.LobbySync.SendTimer(null, null, eRoundPhase.Finished);

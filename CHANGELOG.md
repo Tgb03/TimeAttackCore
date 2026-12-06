@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.0.6
+* Removed ServerClock.
+* Changed timer to just be affected by ping but work.
+
 ## v0.0.5
 * Added ServerClock syncing so users with badly synced PC clocks get somewhat accurate times.
 

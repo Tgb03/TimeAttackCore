@@ -14,8 +14,8 @@ internal class LobbySync
 {
     protected struct TimerStruct
     {
-        public long? starts_at_ms;
-        public long? ends_at_ms;
+        public long? starts_in_ms;
+        public long? ends_in_ms;
         public eRoundPhase roundPhase;
     }
 
@@ -35,7 +35,7 @@ internal class LobbySync
            );
         GTFO.API.NetworkAPI.RegisterEvent(
                 "TIMER",
-                (ulong id, TimerStruct data) => RenderTimerUI.SetUnixTarget(data.starts_at_ms, data.ends_at_ms, data.roundPhase)
+                (ulong id, TimerStruct data) => RenderTimerUI.SetUnixTarget(data.starts_in_ms, data.ends_in_ms, data.roundPhase)
             );
     }
 
@@ -54,9 +54,9 @@ internal class LobbySync
         }
     }
 
-    public static void SendTimer(long? starts_at_ms, long? ends_at_ms, eRoundPhase roundPhase)
+    public static void SendTimer(long? starts_in_ms, long? ends_in_ms, eRoundPhase roundPhase)
     {
         if (SNet.IsInLobby && SNet.IsMaster) 
-            GTFO.API.NetworkAPI.InvokeEvent("TIMER", new TimerStruct { starts_at_ms = starts_at_ms, roundPhase = roundPhase, ends_at_ms = ends_at_ms }, GetPlayers().ToList());
+            GTFO.API.NetworkAPI.InvokeEvent("TIMER", new TimerStruct { starts_in_ms = starts_in_ms, roundPhase = roundPhase, ends_in_ms = ends_in_ms }, GetPlayers().ToList());
     }
 }

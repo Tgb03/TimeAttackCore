@@ -31,10 +31,11 @@ internal class RenderTimerUI: MonoBehaviour
 
     public static Action<eRoundPhase, eRoundPhase> OnPhaseChange = (_, _) => { };
 
-    public static void SetUnixTarget(long? first_target, long? second_target, eRoundPhase roundPhase)
+    public static void SetUnixTarget(long? first_duration, long? second_duration, eRoundPhase roundPhase)
     {
         previousRoundPhase = RenderTimerUI.roundPhase;
         RenderTimerUI.roundPhase = roundPhase;
+        long now_ms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         RenderTimerUI.unixTimestampTo = null;
         RenderTimerUI.nextUnixTimestampTo = null;
 
@@ -50,12 +51,12 @@ internal class RenderTimerUI: MonoBehaviour
                 SetText("IN LOBBY");
                 return;
             case eRoundPhase.Intermission:
-                RenderTimerUI.unixTimestampTo = first_target;
-                RenderTimerUI.nextUnixTimestampTo = second_target;
+                RenderTimerUI.unixTimestampTo = now_ms + first_duration;
+                RenderTimerUI.nextUnixTimestampTo = now_ms + second_duration;
                 return;
             case eRoundPhase.Running:
-                RenderTimerUI.unixTimestampTo = first_target;
-                if (!first_target.HasValue)
+                RenderTimerUI.unixTimestampTo = now_ms + first_duration;
+                if (!first_duration.HasValue)
                     SetText("RUN STARTED");
                 return;
             case eRoundPhase.Finished:
@@ -97,7 +98,7 @@ internal class RenderTimerUI: MonoBehaviour
         if (roundPhase == eRoundPhase.Lobby || roundPhase == eRoundPhase.Finished || !unixTimestampTo.HasValue)
             return;
 
-        long unix_milli_now = ServerClock.NowMs;
+        long unix_milli_now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         long difference = unixTimestampTo.Value - unix_milli_now;
 
         while (difference < 0) {
