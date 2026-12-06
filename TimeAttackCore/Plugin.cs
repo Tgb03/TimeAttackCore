@@ -60,7 +60,6 @@ public class Plugin : BasePlugin
         UIPage.Initialize();
         HandlerList.InitializeDefault();
         JoinGame.StartupLoad();
-        _ = ServerClock.SyncAsync();
         var go = new GameObject("RenderTimerUI_Host");
         GameObject.DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
