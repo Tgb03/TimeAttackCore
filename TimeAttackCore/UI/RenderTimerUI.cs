@@ -31,6 +31,19 @@ internal class RenderTimerUI: MonoBehaviour
 
     public static Action<eRoundPhase, eRoundPhase> OnPhaseChange = (_, _) => { };
 
+    public static (long?, long?, eRoundPhase) GetTimeState()
+    {
+        long now_ms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+        long? first = unixTimestampTo?? - now_ms;
+        if (first.HasValue && first <= 0) { first = null; }
+
+        long? second = nextUnixTimestampTo ?? - now_ms;
+        if (second.HasValue && second <= 0) { second = null; }
+
+        return (first, second, roundPhase);
+    }
+
     public static void SetUnixTarget(long? first_duration, long? second_duration, eRoundPhase roundPhase)
     {
         previousRoundPhase = RenderTimerUI.roundPhase;

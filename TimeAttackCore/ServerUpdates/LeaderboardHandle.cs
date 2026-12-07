@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using TimeAttackCore.Data;
+using TimeAttackCore.Patches;
 using TimeAttackCore.UI;
 using TMPro;
 
@@ -31,6 +32,7 @@ internal class LeaderboardHandle : IHandler
         leaderboard.SetLocalPlayer(TimeAttackConfig.TeamName.Value == "" ? SNet.LocalPlayer.name : TimeAttackConfig.TeamName.Value);
         RenderLeaderboard(leaderboard);
         LobbySync.LobbySync.SendLeaderboardRender(leaderboard);
+        SNet_SyncManager_Patches.SetLeaderboard(leaderboard);
         return Result.Exit;
     }
 
