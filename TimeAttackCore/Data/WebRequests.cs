@@ -47,6 +47,7 @@ public struct RunCompleted
 [Serializable]
 public struct RunStarted
 {
+    public string team_name;
     public List<PlayerData> player_datas;
 }
 
@@ -54,7 +55,7 @@ public struct RunStarted
 public struct PlayerData
 {
     public string name;
-    public string[] loadout;
+    public uint[] loadout;
     
 }
 

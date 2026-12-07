@@ -63,15 +63,23 @@ internal class LevelTimer
     private static RunStarted BuildRunStarted()
     {
         RunStarted result = new RunStarted();
+        result.team_name = TimeAttackConfig.GetTeamName();
         result.player_datas = [];
 
         foreach (var player in SNet.Lobby.Players)
         {
             if (player == null) continue;
+            var backpack = PlayerBackpackManager.GetBackpack(player);
+            uint[] loadoutList = [0, 0, 0, 0];
+
+            if (backpack.TryGetBackpackItem(InventorySlot.GearMelee, out BackpackItem item0)) loadoutList[0] = item0.Instance.ItemDataBlock.persistentID;
+            if (backpack.TryGetBackpackItem(InventorySlot.GearStandard, out BackpackItem item1)) loadoutList[1] = item1.Instance.ItemDataBlock.persistentID;
+            if (backpack.TryGetBackpackItem(InventorySlot.GearSpecial, out BackpackItem item2)) loadoutList[2] = item2.Instance.ItemDataBlock.persistentID;
+            if (backpack.TryGetBackpackItem(InventorySlot.GearClass, out BackpackItem item3)) loadoutList[3] = item3.Instance.ItemDataBlock.persistentID;
 
             result.player_datas.Add(new PlayerData { 
                 name = player.name,
-                loadout = []
+                loadout = loadoutList
             });
         }
 

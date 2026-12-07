@@ -29,7 +29,7 @@ internal class LeaderboardHandle : IHandler
             return Result.Continue;
 #nullable disable
 
-        leaderboard.SetLocalPlayer(TimeAttackConfig.TeamName.Value == "" ? SNet.LocalPlayer.name : TimeAttackConfig.TeamName.Value);
+        leaderboard.SetLocalPlayer(TimeAttackConfig.GetTeamName());
         RenderLeaderboard(leaderboard);
         LobbySync.LobbySync.SendLeaderboardRender(leaderboard);
         SNet_SyncManager_Patches.SetLeaderboard(leaderboard);

@@ -33,9 +33,14 @@ internal class TimeAttackConfig
         ShowSelfLeaderboardGreen = cfg.Bind("Technical", "ShowSelfLeaderboardGreen", true, "Show your own team's name on the leaderboard as green.");
     }
 
+    internal static string GetTeamName()
+    {
+        return TeamName.Value == "" ? SNet.LocalPlayer.NickName : TeamName.Value;
+    }
+
     internal static LoginInformation GetLogin()
     {
-        string username = TeamName.Value == "" ? SNet.LocalPlayer.NickName : TeamName.Value;
+        string username = GetTeamName();
         string gameName;
         string password;
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.0.7
+* Added backpacks being sent to the server.
+
 ## v0.0.6
 * Removed ServerClock.
 * Changed timer to just be affected by ping but work.
