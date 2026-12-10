@@ -31,11 +31,6 @@ internal class RundownManager_Patch
         {
             _ = Plugin.Api.JoinAsync(TimeAttackConfig.GetLogin(), HandlerList.Handle);
         }
-
-        if (!SNet.IsMaster)
-        {
-            JoinGame.SetVisible(false);
-        }
     }
 
     [HarmonyPrefix]
