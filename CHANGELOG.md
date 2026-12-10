@@ -2,6 +2,7 @@
 
 ## v0.0.7
 * Added backpacks being sent to the server.
+* Removed join game button as logic is fully automatic.
 
 ## v0.0.6
 * Removed ServerClock.
