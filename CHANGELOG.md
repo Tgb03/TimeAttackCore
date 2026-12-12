@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.0.8
+* Emergency fix to round phase not being parsed properly
+
 ## v0.0.7
 * Added backpacks being sent to the server.
 * Removed join game button as logic is fully automatic.

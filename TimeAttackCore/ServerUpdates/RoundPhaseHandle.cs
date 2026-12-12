@@ -39,8 +39,8 @@ internal class RoundPhaseHandle : IHandler
                 break;
             case Running r:
                 lastData = r.level;
-                LobbySync.LobbySync.SendTimer(r.end_in_ms, null, eRoundPhase.Running);
-                RenderTimerUI.SetUnixTarget(r.end_in_ms, null, eRoundPhase.Running);
+                LobbySync.LobbySync.SendTimer(r.ends_in_ms, null, eRoundPhase.Running);
+                RenderTimerUI.SetUnixTarget(r.ends_in_ms, null, eRoundPhase.Running);
                 break;
             case Finished:
                 LobbySync.LobbySync.SendTimer(null, null, eRoundPhase.Finished);

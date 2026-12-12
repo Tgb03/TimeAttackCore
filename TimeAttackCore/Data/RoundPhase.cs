@@ -46,7 +46,7 @@ internal sealed class Running : RoundPhase
     public long started_at_ms;
 
     public long? ends_at_ms;
-    public long? end_in_ms;
+    public long? ends_in_ms;
 
     public ExpeditionData? level;
 }
