@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.0.9
+* Added a tiny change to make the initializing of all events faster on boot.
+
 ## v0.0.8
 * Emergency fix to round phase not being parsed properly
 

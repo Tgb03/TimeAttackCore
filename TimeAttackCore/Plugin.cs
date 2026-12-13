@@ -48,9 +48,9 @@ public class Plugin : BasePlugin
         L.LogInfo("Plugin loaded!");
     }
 
-    public static async void Initializer(eGameStateName oldState, eGameStateName newState)
+    public static void Initializer(eGameStateName oldState, eGameStateName newState)
     {
-        if (oldState != eGameStateName.Offline || newState != eGameStateName.NoLobby)
+        if (oldState != eGameStateName.Startup || newState != eGameStateName.Offline)
             return;
 
         if (initialized)
