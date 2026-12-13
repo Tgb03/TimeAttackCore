@@ -2,6 +2,7 @@
 
 ## v0.0.9
 * Added a tiny change to make the initializing of all events faster on boot.
+* Fixed on lobby join initialization of timer and leaderboard
 
 ## v0.0.8
 * Emergency fix to round phase not being parsed properly
