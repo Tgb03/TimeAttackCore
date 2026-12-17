@@ -39,11 +39,13 @@ public class Plugin : BasePlugin
         TimeAttackConfig.Initialize(Config);
         Api = new ApiClient(new System.Uri(TimeAttackConfig.ServerAddress.Value));
         RenderTimerUI.Register();
+        RenderLeaderboardUI.Register();
         StartExpedition.Register();
         Reconnect.Register();
         _harmony.PatchAll(Assembly.GetExecutingAssembly());
         GTFO.API.EventAPI.OnGameStateChanged += Initializer;
         GTFO.API.EventAPI.OnGameStateChanged += LevelTimer.OnGameStateChanged;
+        GTFO.API.EventAPI.OnGameStateChanged += RenderLeaderboardUI.OnGameStateChanged;
         
         L.LogInfo("Plugin loaded!");
     }
@@ -63,6 +65,8 @@ public class Plugin : BasePlugin
         GameObject.DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
         go.AddComponent<RenderTimerUI>();
+        go.AddComponent<RenderLeaderboardUI>();
+        RenderTimerUI.OnPhaseChange += RenderLeaderboardUI.OnPhaseChanged;
         LobbySync.LobbySync.Initialize();
 
         if (TimeAttackConfig.DropAutomatically.Value)

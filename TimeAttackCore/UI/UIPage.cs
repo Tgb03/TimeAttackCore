@@ -66,7 +66,7 @@ internal class UIPage
         Color? backgroundColor = null
         )
     {
-        GameObject textObject = new GameObject("TextElement");
+        GameObject textObject = new GameObject(name);
         TextMeshProUGUI textMesh = textObject.AddComponent<TextMeshProUGUI>();
         textMesh.text = text;
         textMesh.font = Instance.font;
@@ -81,11 +81,11 @@ internal class UIPage
         transform.anchoredPosition = position;
 
         if (backgroundColor != null) {
-            GameObject bgObj = new GameObject("Background");
+            GameObject bgObj = new GameObject($"Background-{name}");
             Image bgImage = bgObj.AddComponent<Image>();
             bgImage.color = backgroundColor.Value;
 
-            RectTransform bgRectTransform = bgObj.AddComponent<RectTransform>();
+            RectTransform bgRectTransform = bgObj.GetComponent<RectTransform>();
             bgRectTransform.anchoredPosition = position;
             bgRectTransform.sizeDelta = size;
             bgRectTransform.SetParent(parent.transform, false);
@@ -95,7 +95,7 @@ internal class UIPage
             transform.SetParent(parent.transform, false);
         }
 
-        spawnedItems.Add(name, textObject);
+        spawnedItems[name] = textObject;
         return textMesh;
     }
 }

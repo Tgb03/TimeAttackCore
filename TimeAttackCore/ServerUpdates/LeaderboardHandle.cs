@@ -19,6 +19,7 @@ internal class LeaderboardHandle : IHandler
     public LeaderboardHandle()
     {
         textMeshes = RenderLeaderboardUI.GenerateRound();
+        textMeshes = RenderLeaderboardUI.GeneratePoints();
     }
 
     public Result Handle(string data)
@@ -40,7 +41,7 @@ internal class LeaderboardHandle : IHandler
     {
         if (textMeshes == null) return;
 
-        string text = "ROUND LEADERBOARD:\n";
+        string text = $"{render.tag} LEADERBOARD:\n";
         int maxSize = GetMaxSizeName(render);
 
         foreach (var entry in render.entries)
@@ -68,7 +69,7 @@ internal class LeaderboardHandle : IHandler
         string result = tag switch
         {
             "ROUND" => $"{entry.position + 1:D2} {entry.name.PadRight(nameSize)} {ConvertPointsToTime(entry.points)}\n",
-            _ => $"{entry.position + 1:D2} {entry.name.PadRight(nameSize)} {entry.points}\n",
+            _ => $"{entry.position + 1:D2} {entry.name.PadRight(nameSize)} {entry.points,5}\n",
         };
 
         if (entry.isLocal && TimeAttackConfig.ShowSelfLeaderboardGreen.Value)
