@@ -123,6 +123,7 @@ internal class StartExpedition : MonoBehaviour
         if (info.RetireToLobby)
         {
             SNet.Sync.SessionCommand(eSessionCommandType.TryEndPlaying);
+            return false;
         }
 
         pActiveExpedition expData = RundownManager.GetActiveExpeditionData();
@@ -147,7 +148,7 @@ internal class StartExpedition : MonoBehaviour
 
     private static void StartNow()
     {
-        GameStateManager.CurrentState.TryStartLevelTrigger();
+        SNet.Sync.SessionCommand(eSessionCommandType.TryStartGeneration);
     }
 
     private static void ChangeExpedition(ExpeditionData ExpeditionData)
@@ -156,7 +157,6 @@ internal class StartExpedition : MonoBehaviour
         RundownManager.ActiveExpedition.SessionSeed = ExpeditionData.seed;
         RundownManager_Patch.forceExpData = ExpeditionData;
         CM_Utils.SelectExpedition((eRundownTier)ExpeditionData.tier, ExpeditionData.index);
-        RundownManager.MasterSelectActiveExpedition(eRundownKey.Local, (eRundownTier)ExpeditionData.tier, ExpeditionData.index);
     }
 
     public static void OnGameStateChanged(eGameStateName oldState, eGameStateName newState)

@@ -1,4 +1,5 @@
 ﻿using GameData;
+using Globals;
 using HarmonyLib;
 using SNetwork;
 using System;
@@ -32,6 +33,7 @@ internal class RundownManager_Patch
         Plugin.L.LogError("TRIGGERED MASTER SELECT ACTIVE EXPEDITION");
         if (forceExpData.HasValue)
         {
+            Global.RundownIdToLoad = forceExpData.Value.rundown_id;
             type = eRundownKey.Local;
             tier = (eRundownTier)forceExpData.Value.tier;
             expIndex = forceExpData.Value.index;
