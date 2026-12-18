@@ -17,7 +17,28 @@ namespace TimeAttackCore.Patches;
 [HarmonyPatch]
 internal class RundownManager_Patch
 {
-    public static int? forceSeed = null;
+    public static Data.ExpeditionData? forceExpData;
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(RundownManager), nameof(RundownManager.MasterSelectActiveExpedition))]
+    public static void Prefix(
+        ref eRundownKey type,
+        ref eRundownTier tier,
+        ref int expIndex,
+        ref string customRundownKey,
+        ref uint customRundownID
+        )
+    {
+        Plugin.L.LogError("TRIGGERED MASTER SELECT ACTIVE EXPEDITION");
+        if (forceExpData.HasValue)
+        {
+            type = eRundownKey.Local;
+            tier = (eRundownTier)forceExpData.Value.tier;
+            expIndex = forceExpData.Value.index;
+            customRundownKey = "";
+            customRundownID = forceExpData.Value.rundown_id;
+        }
+    }
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(RundownManager), nameof(RundownManager.MasterSelectActiveExpedition))]
@@ -37,7 +58,10 @@ internal class RundownManager_Patch
     [HarmonyPatch(typeof(RundownManager), nameof(RundownManager.SetActiveExpedition))]
     public static void SetActiveExp(ref pActiveExpedition expPackage)
     {
-        if (forceSeed.HasValue && forceSeed.Value != 0 && SNet.IsMaster)
-            expPackage.sessionSeed = forceSeed.Value;
+        if (forceExpData.HasValue && SNet.IsMaster)
+        {
+            if (forceExpData.Value.seed != 0)
+                expPackage.sessionSeed = forceExpData.Value.seed;
+        }
     }
 }

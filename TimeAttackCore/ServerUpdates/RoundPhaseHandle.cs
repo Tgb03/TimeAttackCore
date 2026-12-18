@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using TimeAttackCore.Data;
 using TimeAttackCore.LobbySync;
+using TimeAttackCore.Patches;
 using TimeAttackCore.UI;
 using UnityEngine.UI;
 
@@ -34,11 +35,13 @@ internal class RoundPhaseHandle : IHandler
                 break;
             case Intermission i:
                 lastData = i.level;
+                RundownManager_Patch.forceExpData = i.level;
                 LobbySync.LobbySync.SendTimer(i.starts_in_ms, i.end_in_ms, eRoundPhase.Intermission);
                 RenderTimerUI.SetUnixTarget(i.starts_in_ms, i.end_in_ms, eRoundPhase.Intermission);
                 break;
             case Running r:
                 lastData = r.level;
+                RundownManager_Patch.forceExpData = r.level;
                 LobbySync.LobbySync.SendTimer(r.ends_in_ms, null, eRoundPhase.Running);
                 RenderTimerUI.SetUnixTarget(r.ends_in_ms, null, eRoundPhase.Running);
                 break;

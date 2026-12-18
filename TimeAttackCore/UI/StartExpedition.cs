@@ -1,4 +1,5 @@
 ﻿using CellMenu;
+using Expedition;
 using Globals;
 using Il2CppInterop.Runtime.Injection;
 using SNetwork;
@@ -22,6 +23,7 @@ internal struct RegisterStartExpeditionInfo
     public ExpeditionData? expeditionData = null;
     public bool RequiresMaster = false;
     public bool StartGame = false;
+    public bool RetireToLobby = false;
 
     public void AddGameState(eGameStateName name)
     {
@@ -31,11 +33,13 @@ internal struct RegisterStartExpeditionInfo
 
 internal class StartExpedition : MonoBehaviour
 {
+    private float blockedTime = 0;
+
     public StartExpedition() { }
 
     public StartExpedition(IntPtr ptr) : base(ptr) { }
 
-    private static List<RegisterStartExpeditionInfo> registered = [];
+    private static Queue<RegisterStartExpeditionInfo> registered = [];
     private static HashSet<eGameStateName> ALL_STATES = [
         eGameStateName.Inactive,
         eGameStateName.Startup,
@@ -62,19 +66,31 @@ internal class StartExpedition : MonoBehaviour
 
         RenderTimerUI.OnPhaseChange += (eRoundPhase previous, eRoundPhase current) => {
             if (previous == eRoundPhase.Lobby && current == eRoundPhase.Intermission)
+            {
                 RegisterExpedition(new RegisterStartExpeditionInfo
                 {
                     allowedGameStates = ALL_STATES,
                     RequiresMaster = true,
                     StartGame = false,
+                    RetireToLobby = true,
                     expeditionData = RoundPhaseHandle.lastData
                 });
+                RegisterExpedition(new RegisterStartExpeditionInfo
+                {
+                    allowedGameStates = [eGameStateName.Lobby],
+                    RequiresMaster = true,
+                    StartGame = false,
+                    RetireToLobby = false,
+                    expeditionData = RoundPhaseHandle.lastData
+                });
+            }
 
             if (previous == eRoundPhase.Intermission && current == eRoundPhase.Running)
                 RegisterExpedition(new RegisterStartExpeditionInfo { 
                     allowedGameStates = [ eGameStateName.Lobby ],
                     RequiresMaster = true,
                     StartGame = true,
+                    RetireToLobby = false,
                     expeditionData = RoundPhaseHandle.lastData
                 });
         };
@@ -82,23 +98,19 @@ internal class StartExpedition : MonoBehaviour
 
     public static void RegisterExpedition(RegisterStartExpeditionInfo info)
     {
-        registered.Add(info);
+        registered.Enqueue(info);
     }
 
     public void Update()
     {
-        if (registered.Count == 0) return;
+        blockedTime = Math.Max(0, blockedTime - Time.deltaTime);
+        if (registered.Count == 0 || blockedTime > 0) return;
 
-        foreach (var registered in registered)
-        {
-            if (Attempt(registered))
-                break;
-        }
-
-        registered.Clear();
+        var toBeSolved = registered.Dequeue();
+        Attempt(toBeSolved);
     }
 
-    private static bool Attempt(RegisterStartExpeditionInfo info)
+    private bool Attempt(RegisterStartExpeditionInfo info)
     {
         // check game state:
         if (!info.allowedGameStates.Contains(GameStateManager.CurrentStateName))
@@ -107,6 +119,11 @@ internal class StartExpedition : MonoBehaviour
         // check master
         if (info.RequiresMaster && !SNet.IsMaster)
             return false;
+
+        if (info.RetireToLobby)
+        {
+            SNet.Sync.SessionCommand(eSessionCommandType.TryEndPlaying);
+        }
 
         pActiveExpedition expData = RundownManager.GetActiveExpeditionData();
 
@@ -137,7 +154,16 @@ internal class StartExpedition : MonoBehaviour
     {
         Global.RundownIdToLoad = ExpeditionData.rundown_id;
         RundownManager.ActiveExpedition.SessionSeed = ExpeditionData.seed;
-        RundownManager_Patch.forceSeed = ExpeditionData.seed;
+        RundownManager_Patch.forceExpData = ExpeditionData;
         CM_Utils.SelectExpedition((eRundownTier)ExpeditionData.tier, ExpeditionData.index);
+        RundownManager.MasterSelectActiveExpedition(eRundownKey.Local, (eRundownTier)ExpeditionData.tier, ExpeditionData.index);
+    }
+
+    public static void OnGameStateChanged(eGameStateName oldState, eGameStateName newState)
+    {
+        if (newState == eGameStateName.Lobby && RoundPhaseHandle.lastData.HasValue)
+        {
+            ChangeExpedition(RoundPhaseHandle.lastData.Value);
+        }
     }
 }

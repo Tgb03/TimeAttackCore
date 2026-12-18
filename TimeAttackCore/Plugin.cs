@@ -46,7 +46,8 @@ public class Plugin : BasePlugin
         GTFO.API.EventAPI.OnGameStateChanged += Initializer;
         GTFO.API.EventAPI.OnGameStateChanged += LevelTimer.OnGameStateChanged;
         GTFO.API.EventAPI.OnGameStateChanged += RenderLeaderboardUI.OnGameStateChanged;
-        
+        GTFO.API.EventAPI.OnGameStateChanged += StartExpedition.OnGameStateChanged;
+
         L.LogInfo("Plugin loaded!");
     }
 
