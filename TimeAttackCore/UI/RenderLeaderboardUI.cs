@@ -115,7 +115,10 @@ internal class RenderLeaderboardUI: MonoBehaviour
             currentGameState == eGameStateName.ReadyToStopElevatorRide ||
             currentGameState == eGameStateName.StopElevatorRide ||
             currentGameState == eGameStateName.ReadyToStopElevatorRide ||
-            currentGameState == eGameStateName.ReadyToStartLevel
+            currentGameState == eGameStateName.ReadyToStartLevel ||
+            currentGameState == eGameStateName.ExpeditionAbort ||
+            currentGameState == eGameStateName.ExpeditionSuccess ||
+            currentGameState == eGameStateName.ExpeditionFail
             ))
         {
             SetPointsActive(!isPointsActive);
