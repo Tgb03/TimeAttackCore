@@ -35,11 +35,11 @@ internal class RenderTimerUI: MonoBehaviour
     {
         long now_ms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-        long? first = unixTimestampTo?? - now_ms;
-        if (first.HasValue && first <= 0) { first = null; }
+        long? first = unixTimestampTo - now_ms;
+        if (first.HasValue && first.Value <= 0) { first = null; }
 
-        long? second = nextUnixTimestampTo ?? - now_ms;
-        if (second.HasValue && second <= 0) { second = null; }
+        long? second = nextUnixTimestampTo - now_ms;
+        if (second.HasValue && second.Value <= 0) { second = null; }
 
         return (first, second, roundPhase);
     }
