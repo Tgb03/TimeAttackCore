@@ -3,6 +3,7 @@
 ## v0.0.10
 * Added POINTS LEADERBOARD
 * Added proper lobby resets during intermission.
+* Fixed a bug where timer for clients was desynced majorly.
 
 ## v0.0.9
 * Added a tiny change to make the initializing of all events faster on boot.
