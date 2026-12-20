@@ -154,7 +154,8 @@ internal class StartExpedition : MonoBehaviour
     private static void ChangeExpedition(ExpeditionData ExpeditionData)
     {
         Global.RundownIdToLoad = ExpeditionData.rundown_id;
-        RundownManager.ActiveExpedition.SessionSeed = ExpeditionData.seed;
+        if (ExpeditionData.seed != 0)
+            RundownManager.ActiveExpedition.SessionSeed = ExpeditionData.seed;
         RundownManager_Patch.forceExpData = ExpeditionData;
         CM_Utils.SelectExpedition((eRundownTier)ExpeditionData.tier, ExpeditionData.index);
     }
